@@ -1,0 +1,93 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Products</h1>
+    <p class="page-subtitle">Search and manage your product catalogue</p>
+  </div>
+  @if (canManage()) {
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <a class="btn btn-primary" routerLink="/products/new">
+        <i class="ti ti-plus"></i> New product
+      </a>
+    </div>
+  }
+</div>
+
+<div class="card">
+  <div
+    style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px"
+  >
+    <div class="field" style="max-width: 280px; margin: 0; flex: 1 1 200px">
+      <input
+        type="text"
+        placeholder="Search by name, SKU, or brand…"
+        [value]="store.search()"
+        (input)="onSearch($event)"
+      />
+    </div>
+    <div class="status-pills" role="group" aria-label="Filter by status">
+      @for (filter of statusFilters; track filter.value) {
+        <button
+          type="button"
+          class="pill pill-filter"
+          [class.pill-brand]="store.statusFilter() === filter.value"
+          [class.pill-muted]="store.statusFilter() !== filter.value"
+          (click)="setStatus(filter.value)"
+        >
+          {{ filter.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (store.loading()) {
+    <p class="card-subtitle">Loading products…</p>
+  } @else if (store.error()) {
+    <p class="banner banner-danger" role="alert">Could not load products.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Marketplace</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (product of store.products(); track product.id) {
+          <tr>
+            <td class="muted">{{ product.sku }}</td>
+            <td>
+              <a class="product-link" [routerLink]="['/products', product.id]">
+                {{ product.name }}
+              </a>
+              @if (product.brand) {
+                <span class="muted"> · {{ product.brand }}</span>
+              }
+            </td>
+            <td class="muted">{{ product.price | currency: 'USD' }} / {{ product.unitOfMeasure }}</td>
+            <td><span [class]="statusPill(product.status)">{{ product.status }}</span></td>
+            <td>
+              @if (product.isMarketplaceVisible) {
+                <span class="pill pill-info">Visible</span>
+              } @else {
+                <span class="pill pill-muted">Hidden</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="ti ti-package" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No products found</p>
+                <p class="empty-hint">Adjust the search or status filter, or add a product</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

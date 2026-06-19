@@ -1,0 +1,44 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Welcome, {{ username() }}</h1>
+    <p class="page-subtitle">Your catalogue at a glance</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/products/new">
+    <i class="ti ti-plus"></i> New product
+  </a>
+</div>
+
+@if (store.error()) {
+  <p class="banner banner-danger" role="alert">Could not load the dashboard.</p>
+}
+
+@if (store.loading() && store.count() === 0) {
+  <div class="card"><p class="muted">Loading dashboard…</p></div>
+} @else if (store.count() === 0) {
+  <div class="card">
+    <div class="empty-state">
+      <i class="ti ti-package" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+      <p class="empty-title">No products yet</p>
+      <p class="empty-hint">Add your first product to start building your catalogue.</p>
+      <a class="btn btn-primary btn-sm" routerLink="/products/new">＋ New product</a>
+    </div>
+  </div>
+} @else {
+  <div class="card">
+    <p class="card-title">Catalogue</p>
+    <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <a class="stat-card" routerLink="/products">
+        <p class="stat-label">Products</p>
+        <p class="stat-value">{{ store.count() | number }}</p>
+      </a>
+      <a class="stat-card" routerLink="/products">
+        <p class="stat-label">Marketplace-visible</p>
+        <p class="stat-value">{{ store.marketplaceCount() | number }}</p>
+      </a>
+      <a class="stat-card" routerLink="/products">
+        <p class="stat-label">Active</p>
+        <p class="stat-value">{{ store.activeCount() | number }}</p>
+      </a>
+    </div>
+  </div>
+}

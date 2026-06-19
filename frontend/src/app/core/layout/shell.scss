@@ -1,0 +1,307 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 236px;
+  flex-shrink: 0;
+  background: var(--color-background-secondary);
+  border-right: 0.5px solid var(--color-border-tertiary);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 16px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+}
+
+.brand-name {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+}
+
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-family: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+
+  i:not(.chevron) {
+    font-size: 17px;
+  }
+
+  .chevron {
+    margin-left: auto;
+    font-size: 14px;
+    transform: rotate(-90deg);
+    transition: transform 0.15s ease;
+  }
+
+  &.expanded .chevron {
+    transform: rotate(0deg);
+  }
+
+  &:hover {
+    color: var(--color-text-primary);
+    background: var(--color-background-tertiary);
+  }
+}
+
+/* Animation wrapper. Uses the CSS grid 0fr -> 1fr trick to animate to/from the
+   children's natural height with no JS measuring. The wrapper carries no visual
+   styling (no margin/border) so a collapsed group occupies zero space and shows
+   nothing; the inner .nav-group-children holds the guide line and spacing. */
+.nav-group-children-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows 0.2s ease,
+    opacity 0.2s ease;
+
+  &.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.nav-group-children {
+  /* Required for the 0fr row to actually clip the content to zero height. */
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 4px;
+  /* Vertical guide line aligning under the parent group's icon, tying the
+     children visually to their parent. */
+  margin-left: 19px;
+  /* Breathing room so children don't lean against the guide line. */
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--color-border-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-group-children-wrap {
+    transition: none;
+  }
+}
+
+/* The guide line + 0.5rem wrap padding provide the left offset, so reduce the
+   per-item indent to keep total alignment consistent (19px line + 8px wrap pad
+   + 10px = ~37px text start). */
+.nav-item.nav-child {
+  padding-left: 10px;
+  font-size: 12.5px;
+}
+
+
+.sidebar-admin {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--color-border-tertiary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+
+  i {
+    font-size: 17px;
+  }
+
+  &:hover {
+    color: var(--color-text-primary);
+    background: var(--color-background-tertiary);
+  }
+
+  &.active {
+    background: var(--brand-tint);
+    color: var(--brand-tint-text);
+    font-weight: 500;
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 24px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  background: var(--color-background-primary);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.user-menu {
+  position: relative;
+}
+
+.user-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px;
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  i {
+    font-size: 14px;
+    color: var(--color-text-tertiary);
+  }
+}
+
+.user-name {
+  font-size: 13px;
+}
+
+.dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 200px;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-lg);
+  padding: 6px;
+  z-index: 30;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.dropdown-header {
+  padding: 8px 10px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  margin-bottom: 4px;
+}
+
+.dropdown-name {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.dropdown-role {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin: 2px 0 0;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: left;
+
+  i {
+    font-size: 15px;
+  }
+
+  &:hover {
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+  }
+}
+
+.content {
+  flex: 1;
+  padding: 24px 32px;
+  width: 100%;
+  /* Centered with a roomy cap: fills the area up to 1440px, then balances the
+     gutters symmetrically on wider screens (no lopsided void on one side). */
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+@media (max-width: 720px) {
+  .content {
+    padding: 16px;
+  }
+}

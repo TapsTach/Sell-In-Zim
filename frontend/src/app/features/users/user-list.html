@@ -1,0 +1,51 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Users</h1>
+    <p class="page-subtitle">Accounts that can sign in to Sale In Zim</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="card"><p class="muted">Loading users…</p></div>
+} @else if (error()) {
+  <div class="card">
+    <div class="empty-state">
+      <i class="ti ti-user-cog" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+      <p class="empty-title">User management — coming soon</p>
+      <p class="empty-hint">The accounts service is not available yet.</p>
+    </div>
+  </div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.email }}</td>
+            <td class="muted">{{ user.username }}</td>
+            <td class="muted">{{ user.role }}</td>
+            <td><span [class]="pillClass(user.status)">{{ user.status }}</span></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <i class="ti ti-users" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No users yet</p>
+                <p class="empty-hint">Accounts will appear here once they are created.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

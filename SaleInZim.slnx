@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/apphost/">
+    <Project Path="apphost/SaleInZim.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/backend/">
+    <Project Path="backend/SaleInZim.Api.Tests/SaleInZim.Api.Tests.csproj" />
+    <Project Path="backend/SaleInZim.Api/SaleInZim.Api.csproj" />
+    <Project Path="backend/SaleInZim.Application/SaleInZim.Application.csproj" />
+    <Project Path="backend/SaleInZim.Domain/SaleInZim.Domain.csproj" />
+    <Project Path="backend/SaleInZim.Infrastructure/SaleInZim.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/servicedefaults/">
+    <Project Path="servicedefaults/SaleInZim.ServiceDefaults.csproj" />
+  </Folder>
+</Solution>

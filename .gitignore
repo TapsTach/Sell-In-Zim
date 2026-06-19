@@ -1,0 +1,31 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+artifacts/
+TestResults/
+
+# Aspire
+.aspire/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+*.local.env
+appsettings.*.Local.json
+
+# Claude Code personal overrides
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS
+Thumbs.db
+.DS_Store

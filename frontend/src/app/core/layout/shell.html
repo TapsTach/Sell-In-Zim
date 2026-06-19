@@ -1,0 +1,104 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark"><img ngSrc="icon.png" width="28" height="28" alt="" /></div>
+      <span class="brand-name">{{ businessName() }}</span>
+    </div>
+    <nav class="sidebar-nav">
+      @if (dashboardLink(); as dash) {
+        <a
+          class="nav-item"
+          [routerLink]="dash.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!dash.exact }"
+        >
+          <i [class]="'ti ' + dash.icon"></i>
+          {{ dash.label }}
+        </a>
+      }
+
+      @for (entry of mainNav(); track entry.kind === 'group' ? entry.key : entry.link.path) {
+        @if (entry.kind === 'single') {
+          <a
+            class="nav-item"
+            [routerLink]="entry.link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: !!entry.link.exact }"
+          >
+            <i [class]="'ti ' + entry.link.icon"></i>
+            {{ entry.link.label }}
+          </a>
+        } @else {
+          <button
+            type="button"
+            class="nav-group-toggle"
+            [class.expanded]="isExpanded(entry.key)"
+            [attr.aria-expanded]="isExpanded(entry.key)"
+            (click)="toggleGroup(entry.key)"
+          >
+            <i [class]="'ti ' + entry.icon"></i>
+            {{ entry.label }}
+            <i class="ti ti-chevron-down chevron"></i>
+          </button>
+          <div class="nav-group-children-wrap" [class.expanded]="isExpanded(entry.key)">
+            <div class="nav-group-children">
+              @for (child of entry.children; track child.path) {
+                <a
+                  class="nav-item nav-child"
+                  [routerLink]="child.path"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: !!child.exact }"
+                >
+                  {{ child.label }}
+                </a>
+              }
+            </div>
+          </div>
+        }
+      }
+
+      @if (adminNav().length) {
+        <div class="sidebar-admin">
+          @for (link of adminNav(); track link.path) {
+            <a
+              class="nav-item"
+              [routerLink]="link.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: !!link.exact }"
+            >
+              <i [class]="'ti ' + link.icon"></i>
+              {{ link.label }}
+            </a>
+          }
+        </div>
+      }
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="user-menu">
+        <button type="button" class="user-button" (click)="toggleMenu()">
+          <span class="avatar">{{ initials() }}</span>
+          <span class="user-name">{{ username() }}</span>
+          <i class="ti ti-chevron-down"></i>
+        </button>
+        @if (menuOpen()) {
+          <div class="dropdown" (click)="closeMenu()">
+            <div class="dropdown-header">
+              <p class="dropdown-name">{{ username() }}</p>
+              <p class="dropdown-role">{{ role() }}</p>
+            </div>
+            <button type="button" class="dropdown-item" (click)="signOut()">
+              <i class="ti ti-logout"></i> Sign out
+            </button>
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

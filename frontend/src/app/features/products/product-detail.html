@@ -1,0 +1,85 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Product details</h1>
+    <p class="page-subtitle">View and manage a single product</p>
+  </div>
+  <a class="btn btn-secondary" routerLink="/products">
+    <i class="ti ti-arrow-left"></i> Back to products
+  </a>
+</div>
+
+@if (loading() && !product()) {
+  <div class="card"><p class="muted">Loading product…</p></div>
+} @else if (error()) {
+  <p class="banner banner-danger" role="alert">Could not load this product.</p>
+} @else if (product(); as p) {
+  <div class="card">
+    <div class="page-header" style="margin-bottom: 12px">
+      <div>
+        <h2 class="card-title">{{ p.name }}</h2>
+        <p class="card-subtitle">{{ p.sku }}@if (p.brand) { · {{ p.brand }} }</p>
+      </div>
+      <span [class]="statusPill(p.status)">{{ p.status }}</span>
+    </div>
+
+    <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <div class="stat-card">
+        <p class="stat-label">Price</p>
+        <p class="stat-value">{{ p.price | currency: 'USD' }}</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Unit of measure</p>
+        <p class="stat-value sm">{{ p.unitOfMeasure }}</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Added</p>
+        <p class="stat-value sm">{{ p.createdAtUtc | date: 'mediumDate' }}</p>
+      </div>
+    </div>
+
+    @if (p.description) {
+      <div class="field" style="margin-top: 16px">
+        <p class="field-label">Description</p>
+        <p class="muted">{{ p.description }}</p>
+      </div>
+    }
+
+    @if (p.barcode) {
+      <div class="field">
+        <p class="field-label">Barcode</p>
+        <p class="muted">{{ p.barcode }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="card">
+    <div class="page-header" style="margin-bottom: 0">
+      <div>
+        <p class="card-title">Marketplace visibility</p>
+        <p class="card-subtitle">
+          @if (p.isMarketplaceVisible) {
+            This product is listed on the public marketplace.
+          } @else {
+            This product is hidden from the public marketplace.
+          }
+        </p>
+      </div>
+      @if (canManage()) {
+        <button
+          type="button"
+          class="btn"
+          [class.btn-secondary]="p.isMarketplaceVisible"
+          [class.btn-primary]="!p.isMarketplaceVisible"
+          [disabled]="togglingMarketplace()"
+          (click)="toggleMarketplace()"
+        >
+          @if (p.isMarketplaceVisible) {
+            <i class="ti ti-eye-off"></i> Hide from marketplace
+          } @else {
+            <i class="ti ti-eye"></i> Show on marketplace
+          }
+        </button>
+      }
+    </div>
+  </div>
+}

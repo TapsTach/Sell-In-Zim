@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Business profile</h1>
+    <p class="page-subtitle">The details that identify your business across Sale In Zim</p>
+  </div>
+</div>
+
+@if (loading() && !profile.value()) {
+  <div class="card"><p class="muted">Loading business profile…</p></div>
+} @else {
+  <form class="card" (submit)="save($event)">
+    @if (saved()) {
+      <p class="banner banner-success" role="status">Business profile saved.</p>
+    }
+    @if (saveError(); as error) {
+      <p class="banner banner-danger" role="alert">{{ error }}</p>
+    }
+
+    <div class="form-grid">
+      <div class="field">
+        <label class="field-label" for="name">Business name</label>
+        <input id="name" type="text" [formField]="f.name" />
+        @if (f.name().touched() && f.name().errors().length) {
+          <p class="field-error">{{ f.name().errors()[0].message }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="category">Category</label>
+        <input id="category" type="text" placeholder="e.g. Retail, Wholesale" [formField]="f.category" />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="contactEmail">Contact email</label>
+        <input id="contactEmail" type="email" [formField]="f.contactEmail" />
+        @if (f.contactEmail().touched() && f.contactEmail().errors().length) {
+          <p class="field-error">{{ f.contactEmail().errors()[0].message }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="contactPhone">Contact phone</label>
+        <input id="contactPhone" type="tel" [formField]="f.contactPhone" />
+      </div>
+
+      <div class="field span-2">
+        <label class="field-label" for="address">Address</label>
+        <textarea id="address" rows="2" [formField]="f.address"></textarea>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 8px">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save profile' }}
+      </button>
+    </div>
+  </form>
+}

@@ -1,0 +1,761 @@
+/* Tailwind v4 entrypoint — processed by @tailwindcss/postcss (.postcssrc.json). */
+@use 'tailwindcss';
+
+/* ============================================================================
+   Sale In Zim — global design system
+   Source of truth: documentation/design kit/design-kit.html
+   Dark theme by default; indigo/purple brand (#534AB7).
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --color-background-primary: #30302e;
+  --color-background-secondary: #262624;
+  --color-background-tertiary: #1f1e1d;
+  --color-background-info: #16293c;
+  --color-background-danger: #3b1b1b;
+  --color-background-success: #222f10;
+  --color-background-warning: #392a0e;
+
+  /* Text */
+  --color-text-primary: #f0eee6;
+  --color-text-secondary: #b5b2a9;
+  --color-text-tertiary: #87857d;
+  --color-text-info: #85b7eb;
+  --color-text-danger: #f09595;
+  --color-text-success: #c0dd97;
+  --color-text-warning: #fac775;
+
+  /* Borders */
+  --color-border-primary: rgba(255, 255, 255, 0.4);
+  --color-border-secondary: rgba(255, 255, 255, 0.3);
+  --color-border-tertiary: rgba(255, 255, 255, 0.15);
+  --color-border-info: #378add;
+  --color-border-danger: #e24b4a;
+  --color-border-success: #639922;
+  --color-border-warning: #ef9f27;
+
+  /* Radii */
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+
+  /* Brand (indigo/purple) */
+  --brand: #534ab7;
+  --brand-dark: #3c3489;
+  --brand-darker: #26215c;
+  --brand-light: #eeedfe;
+  --brand-mid: #7f77dd;
+  --brand-text: #afa9ec;
+  --brand-tint: #3c3489;
+  --brand-tint-text: #cecbf6;
+  --brand-tint-strong: #eeedfe;
+
+  /* Accent tints */
+  --teal-tint: #085041;
+  --teal-tint-text: #9fe1cb;
+  --pink-tint: #72243e;
+  --pink-tint-text: #f4c0d1;
+
+  --toast-bg: #3a3935;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------------------
+   Form controls
+   ------------------------------------------------------------------------- */
+input[type='text'],
+input[type='password'],
+input[type='email'],
+input[type='date'],
+input[type='time'],
+input[type='number'],
+input[type='search'],
+input[type='tel'],
+input[type='url'],
+input.input,
+select,
+textarea {
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md);
+  height: 38px;
+  padding: 0 11px;
+  outline: none;
+  width: 100%;
+  /* Ensures native pickers (date calendar, select popup) render in dark mode. */
+  color-scheme: dark;
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.12s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+input:hover:not(:focus):not(:disabled),
+select:hover:not(:focus):not(:disabled),
+textarea:hover:not(:focus):not(:disabled) {
+  border-color: var(--color-border-primary);
+}
+
+textarea {
+  height: auto;
+  padding: 8px 11px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Native <select>: hide the OS arrow and draw a consistent chevron so the
+   control matches the dark theme across browsers. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2387857d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+/* Tint the native calendar/clock picker indicator so it's visible on the dark
+   field background (default is near-black and disappears). */
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.12s ease;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator:hover,
+input[type='time']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(83, 74, 183, 0.3);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'],
+.input-error {
+  border-color: var(--color-border-danger);
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  display: block;
+  margin-bottom: 5px;
+  cursor: default;
+}
+
+.field-error {
+  font-size: 11px;
+  color: var(--color-text-danger);
+  margin: 3px 0 0;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  margin: 3px 0 0;
+}
+
+/* Inline checkbox/radio label: a clickable row of [box] + text, vertically
+   centered. Used standalone (filters, toggles) outside the .field grid. */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.checkbox input[type='checkbox'],
+.checkbox input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+
+.form-grid .span-2 {
+  grid-column: 1 / -1;
+}
+
+/* Three-up variant for wider forms with many short fields. */
+.form-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Groups a related set of fields under a labelled divider inside a form card,
+   giving long forms visual structure instead of one flat run of inputs. */
+.form-section + .form-section {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 0.5px solid var(--color-border-tertiary);
+}
+
+.form-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 2px;
+}
+
+.form-section-hint {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin: 0 0 14px;
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons
+   ------------------------------------------------------------------------- */
+.btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--border-radius-md);
+  border: 0.5px solid transparent;
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+/* Anchors rendered as buttons must not inherit the global link color/underline. */
+a.btn,
+a.btn:hover,
+a.btn:visited {
+  text-decoration: none;
+}
+
+a.btn-primary {
+  color: var(--brand-light);
+}
+
+a.btn-secondary,
+a.btn-tertiary {
+  color: var(--color-text-primary);
+}
+
+.btn:disabled {
+  background: var(--color-background-secondary);
+  color: var(--color-text-tertiary);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: var(--brand-light);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: var(--brand-dark);
+}
+
+.btn-secondary {
+  border-color: var(--color-border-secondary);
+  color: var(--color-text-primary);
+}
+
+.btn-secondary:not(:disabled):hover {
+  background: var(--color-background-secondary);
+}
+
+.btn-tertiary {
+  color: var(--color-text-secondary);
+  padding: 8px 6px;
+}
+
+/* Borderless, low-emphasis button — for inline/table row actions and cancels. */
+.btn-ghost {
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+}
+
+a.btn-ghost,
+a.btn-ghost:visited {
+  color: var(--color-text-secondary);
+}
+
+.btn-danger {
+  background: var(--color-background-danger);
+  color: var(--color-text-danger);
+}
+
+.btn-sm {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Keyboard focus visibility for interactive elements that aren't form inputs
+   (inputs handle their own focus ring above). Mouse clicks don't trigger it. */
+.btn:focus-visible,
+.pill:focus-visible,
+.tab:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand-mid);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Status pills
+   ------------------------------------------------------------------------- */
+.pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 10px;
+  display: inline-block;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pill-success {
+  background: var(--color-background-success);
+  color: var(--color-text-success);
+}
+
+.pill-danger {
+  background: var(--color-background-danger);
+  color: var(--color-text-danger);
+}
+
+.pill-warning {
+  background: var(--color-background-warning);
+  color: var(--color-text-warning);
+}
+
+.pill-info {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+}
+
+.pill-brand {
+  background: var(--brand-tint);
+  color: var(--brand-tint-text);
+}
+
+.pill-muted {
+  background: var(--color-background-secondary);
+  color: var(--color-text-secondary);
+}
+
+/* ---------------------------------------------------------------------------
+   Cards & page scaffolding
+   ------------------------------------------------------------------------- */
+.card {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-background-primary);
+  padding: 18px 20px;
+}
+
+/* Vertical rhythm between stacked sibling cards. Pages lay cards out as plain
+   block siblings under the route host, so they would otherwise sit flush.
+   Adjacent-sibling scoping leaves cards inside gapped flex/grid rows untouched. */
+.card + .card {
+  margin-top: 16px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 2px;
+}
+
+.card-subtitle {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0 0 14px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 23px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.page-title .dim {
+  color: var(--color-text-tertiary);
+  font-weight: 600;
+}
+
+.page-title .title-icon {
+  color: var(--brand-text);
+  font-size: 1.1em;
+  margin-right: 7px;
+  vertical-align: baseline;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin: 5px 0 0;
+  max-width: 62ch;
+}
+
+.eyebrow {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin: 0 0 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat-card {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 12px;
+}
+
+.stat-card .stat-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0 0 4px;
+}
+
+.stat-card .stat-value {
+  font-size: 21px;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Tables
+   ------------------------------------------------------------------------- */
+.table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.table th {
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+  text-align: left;
+  padding: 6px 8px 6px 0;
+  border-bottom: 0.5px solid var(--color-border-secondary);
+}
+
+.table td {
+  padding: 7px 8px 7px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .muted {
+  color: var(--color-text-secondary);
+}
+
+/* ---------------------------------------------------------------------------
+   Banners & empty state
+   ------------------------------------------------------------------------- */
+.banner {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: var(--border-radius-md);
+  padding: 8px 12px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.banner-info {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+}
+
+.banner-success {
+  background: var(--color-background-success);
+  color: var(--color-text-success);
+}
+
+.banner-warning {
+  background: var(--color-background-warning);
+  color: var(--color-text-warning);
+}
+
+.banner-danger {
+  background: var(--color-background-danger);
+  color: var(--color-text-danger);
+}
+
+.empty-state {
+  border: 0.5px dashed var(--color-border-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 22px;
+  text-align: center;
+}
+
+.empty-state .empty-title {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 8px 0 2px;
+}
+
+.empty-state .empty-hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0 0 12px;
+}
+
+/* ---------------------------------------------------------------------------
+   Avatars
+   ------------------------------------------------------------------------- */
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand-tint-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Auth screens (sign-in & co. render outside the shell)
+   ------------------------------------------------------------------------- */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 24px 22px;
+}
+
+.auth-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-light);
+  margin: 0 auto 10px;
+  font-size: 22px;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  &:has(img) {
+    background: none;
+  }
+}
+
+.auth-title {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 2px;
+  text-align: center;
+}
+
+.auth-subtitle {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.auth-link {
+  font-size: 12px;
+  color: var(--color-text-info);
+  text-align: center;
+  display: block;
+  margin-top: 10px;
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+   Password strength meter
+   ------------------------------------------------------------------------- */
+.strength-meter {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0 2px;
+}
+
+.strength-meter .segment {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-background-secondary);
+}
+
+.strength-meter .segment.on-weak {
+  background: var(--color-border-danger);
+}
+
+.strength-meter .segment.on-fair {
+  background: var(--color-border-warning);
+}
+
+.strength-meter .segment.on-strong {
+  background: var(--color-border-success);
+}
+
+.strength-label {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   In-page tabs
+   ------------------------------------------------------------------------- */
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  margin-bottom: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 7px 12px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+
+.tab.active {
+  border-bottom-color: var(--brand);
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+a {
+  color: var(--color-text-info);
+}
+
+/* Explicit text-link style for in-content anchors (table cells, lists) that
+   should read as the brand link color and underline on hover. */
+.link {
+  color: var(--brand-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
