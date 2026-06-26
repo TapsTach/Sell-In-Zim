@@ -1,0 +1,82 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Inventory</h1>
+    <p class="page-subtitle">Stock levels across your catalogue</p>
+  </div>
+</div>
+
+<div class="card">
+  <div
+    style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px"
+  >
+    <div class="status-pills" role="group" aria-label="Filter by stock level">
+      <button
+        type="button"
+        class="pill pill-filter"
+        [class.pill-brand]="!store.lowStockOnly()"
+        [class.pill-muted]="store.lowStockOnly()"
+        (click)="setLowStockOnly(false)"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="pill pill-filter"
+        [class.pill-brand]="store.lowStockOnly()"
+        [class.pill-muted]="!store.lowStockOnly()"
+        (click)="setLowStockOnly(true)"
+      >
+        Low stock ({{ store.lowStockCount() }})
+      </button>
+    </div>
+  </div>
+
+  @if (store.loading()) {
+    <p class="card-subtitle">Loading inventory…</p>
+  } @else if (store.error()) {
+    <p class="banner banner-danger" role="alert">Could not load inventory.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>On hand</th>
+          <th>Reorder threshold</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of store.rows(); track row.productId) {
+          <tr [class.row-low]="row.isLowStock">
+            <td class="muted">{{ row.sku }}</td>
+            <td>
+              <a class="product-link" [routerLink]="['/inventory', row.productId]">
+                {{ row.name }}
+              </a>
+            </td>
+            <td>{{ row.onHand }}</td>
+            <td class="muted">{{ row.reorderThreshold }}</td>
+            <td>
+              @if (row.isLowStock) {
+                <span class="pill pill-danger">Low stock</span>
+              } @else {
+                <span class="pill pill-success">OK</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="ti ti-package" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No products found</p>
+                <p class="empty-hint">Add products in the catalogue first</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

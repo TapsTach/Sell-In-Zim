@@ -1,0 +1,17 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reports</h1>
+    <p class="page-subtitle">Insights into sales, inventory, and performance</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    @for (card of cards; track card.path) {
+      <a class="stat-card" [routerLink]="card.path">
+        <p class="stat-label"><i class="ti {{ card.icon }}"></i> {{ card.label }}</p>
+        <p class="empty-hint" style="margin: 4px 0 0">{{ card.hint }}</p>
+      </a>
+    }
+  </div>
+</div>

@@ -5,7 +5,7 @@
 const target =
   process.env['services__api__https__0'] ??
   process.env['services__api__http__0'] ??
-  'http://localhost:5082';
+  'https://localhost:7158';
 
 module.exports = {
   '/api': {

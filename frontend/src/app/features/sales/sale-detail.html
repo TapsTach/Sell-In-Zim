@@ -1,0 +1,121 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Sale receipt</h1>
+    <p class="page-subtitle">Full breakdown of a single sale</p>
+  </div>
+  <a class="btn btn-secondary" routerLink="/sales">
+    <i class="ti ti-arrow-left"></i> Back to sales
+  </a>
+</div>
+
+@if (loading() && !sale()) {
+  <div class="card"><p class="muted">Loading sale…</p></div>
+} @else if (error()) {
+  <p class="banner banner-danger" role="alert">Could not load this sale.</p>
+} @else if (sale(); as s) {
+  @if (returnError()) {
+    <p class="banner banner-danger" role="alert">{{ returnError() }}</p>
+  }
+
+  <div class="card">
+    <div class="page-header" style="margin-bottom: 12px">
+      <div>
+        <h2 class="card-title">{{ s.number }}</h2>
+        <p class="card-subtitle">
+          {{ s.soldAtUtc | date: 'medium' }} ·
+          @if (s.customerName) {
+            {{ s.customerName }}
+          } @else {
+            Walk-in customer
+          }
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <span [class]="statusPill(s.status)">{{ s.status }}</span>
+        @if (canReturn()) {
+          <button type="button" class="btn btn-secondary" (click)="askReturn()">
+            <i class="ti ti-arrow-back-up"></i> Return sale
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (confirmReturn()) {
+      <div class="banner banner-warning" role="alert" style="display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap">
+        <span>Return this sale? Stock will be restored and the sale marked as returned.</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" class="btn btn-secondary" [disabled]="returning()" (click)="cancelReturn()">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-primary" [disabled]="returning()" (click)="doReturn()">
+            @if (returning()) {
+              Returning…
+            } @else {
+              Confirm return
+            }
+          </button>
+        </div>
+      </div>
+    }
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Unit price</th>
+          <th>Line total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of s.lines; track line.id) {
+          <tr>
+            <td>{{ line.productName }}</td>
+            <td class="muted">{{ line.quantity }}</td>
+            <td class="muted">{{ line.unitPrice | currency: 'USD' }}</td>
+            <td class="muted">{{ line.lineTotal | currency: 'USD' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div style="max-width: 320px; margin-left: auto; margin-top: 12px">
+      <div style="display: flex; justify-content: space-between; padding: 4px 0">
+        <span class="muted">Subtotal</span><span>{{ s.subtotal | currency: 'USD' }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 4px 0">
+        <span class="muted">Discount</span><span>{{ s.discount | currency: 'USD' }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 4px 0">
+        <span class="muted">Tax</span><span>{{ s.tax | currency: 'USD' }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 8px 0; font-weight: 600; border-top: 0.5px solid var(--color-border-secondary)">
+        <span>Total</span><span>{{ s.total | currency: 'USD' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Payments</p>
+    @if (s.payments.length) {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of s.payments; track payment.id) {
+            <tr>
+              <td>{{ payment.method }}</td>
+              <td class="muted">{{ payment.amount | currency: 'USD' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted">No payments recorded.</p>
+    }
+  </div>
+}

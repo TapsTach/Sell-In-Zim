@@ -1,0 +1,60 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Inventory on hand</h1>
+    <p class="page-subtitle">Current stock levels and valuation</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="exportCsv()" [disabled]="exporting()">
+    <i class="ti ti-download"></i> {{ exporting() ? 'Exporting…' : 'Export CSV' }}
+  </button>
+</div>
+
+@if (store.inventoryError()) {
+  <p class="banner banner-danger" role="alert">Could not load the inventory report.</p>
+}
+
+<div class="card">
+  <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div class="stat-card">
+      <p class="stat-label">Total valuation</p>
+      <p class="stat-value">{{ store.inventoryOnHand().totalValuation | currency: 'USD' }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  @if (store.inventoryLoading()) {
+    <p class="card-subtitle">Loading inventory…</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Price</th>
+          <th>On hand</th>
+          <th>Valuation</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of store.inventoryOnHand().rows; track row.productId) {
+          <tr>
+            <td class="muted">{{ row.sku }}</td>
+            <td>{{ row.name }}</td>
+            <td class="muted">{{ row.price | currency: 'USD' }}</td>
+            <td class="muted">{{ row.onHand | number }}</td>
+            <td>{{ row.valuation | currency: 'USD' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="ti ti-stack-2" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No stock recorded</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

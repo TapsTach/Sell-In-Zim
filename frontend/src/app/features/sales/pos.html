@@ -1,0 +1,299 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Point of Sale</h1>
+    <p class="page-subtitle">Ring up a sale and take payment</p>
+  </div>
+  <a class="btn btn-secondary" routerLink="/sales">
+    <i class="ti ti-receipt"></i> Sales history
+  </a>
+</div>
+
+@if (serverError()) {
+  <p class="banner banner-danger" role="alert">{{ serverError() }}</p>
+}
+
+<div class="pos-grid">
+  <!-- Left: product search + customer -->
+  <div>
+    <div class="card">
+      <p class="card-title">Find products</p>
+      <div class="field" style="margin: 8px 0 12px">
+        <input
+          type="text"
+          placeholder="Search by name, SKU, or scan barcode…"
+          [value]="store.productSearch()"
+          (input)="onProductSearch($event)"
+        />
+      </div>
+
+      @if (productSearching()) {
+        <p class="card-subtitle">Searching…</p>
+      } @else {
+        @for (product of productResults(); track product.id) {
+          <div class="result-row" (click)="addProduct(product)">
+            <div>
+              <span>{{ product.name }}</span>
+              <span class="muted"> · {{ product.sku }}</span>
+            </div>
+            <div class="muted">{{ product.price | currency: 'USD' }}</div>
+          </div>
+        } @empty {
+          @if (store.productSearch().trim()) {
+            <p class="muted">No matching products.</p>
+          } @else {
+            <p class="muted">Start typing to find products.</p>
+          }
+        }
+      }
+    </div>
+
+    <div class="card">
+      <p class="card-title">Customer</p>
+      @if (selectedCustomer(); as c) {
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
+          <div>
+            <span>{{ c.fullName }}</span>
+            @if (c.isCreditCustomer) {
+              <span class="pill pill-info" style="margin-left: 6px">Credit</span>
+            }
+          </div>
+          <button type="button" class="btn btn-secondary" (click)="clearCustomer()">
+            <i class="ti ti-x"></i> Remove
+          </button>
+        </div>
+      } @else {
+        <div class="field" style="margin: 8px 0">
+          <input
+            type="text"
+            placeholder="Search customers (optional)…"
+            [value]="customerSearch()"
+            (input)="onCustomerSearch($event)"
+          />
+        </div>
+        @for (customer of customerMatches(); track customer.id) {
+          <div class="result-row" (click)="selectCustomer(customer)">
+            <span>{{ customer.fullName }}</span>
+            <span class="muted">{{ customer.phone || '—' }}</span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Right: cart + totals + payments -->
+  <div>
+    <div class="card">
+      <p class="card-title">Cart</p>
+      @if (cart().length) {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Unit price</th>
+              <th>Line disc.</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of cart(); track line.productId) {
+              <tr>
+                <td>{{ line.name }}</td>
+                <td>
+                  <input
+                    class="qty-input"
+                    type="number"
+                    min="1"
+                    [value]="line.quantity"
+                    (input)="updateQuantity(line.productId, $event)"
+                  />
+                </td>
+                <td>
+                  <input
+                    class="price-input"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [value]="line.unitPrice"
+                    (input)="updateUnitPrice(line.productId, $event)"
+                  />
+                </td>
+                <td>
+                  <input
+                    class="price-input"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [value]="line.lineDiscount"
+                    (input)="updateLineDiscount(line.productId, $event)"
+                  />
+                </td>
+                <td class="muted">
+                  {{ line.unitPrice * line.quantity - line.lineDiscount | currency: 'USD' }}
+                </td>
+                <td>
+                  <button type="button" class="btn btn-secondary" (click)="removeLine(line.productId)">
+                    <i class="ti ti-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="empty-state">
+          <i class="ti ti-shopping-cart" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+          <p class="empty-title">Cart is empty</p>
+          <p class="empty-hint">Search for products on the left to add them</p>
+        </div>
+      }
+    </div>
+
+    <div class="card">
+      <p class="card-title">Totals</p>
+      <div class="totals-row">
+        <span class="muted">Subtotal</span>
+        <span>{{ subtotal() | currency: 'USD' }}</span>
+      </div>
+      <div class="totals-row">
+        <span class="muted">Discount</span>
+        <input
+          class="price-input"
+          type="number"
+          min="0"
+          step="0.01"
+          [value]="discount()"
+          (input)="onDiscountInput($event)"
+        />
+      </div>
+      <div class="totals-row">
+        <span class="muted">Tax</span>
+        <input
+          class="price-input"
+          type="number"
+          min="0"
+          step="0.01"
+          [value]="tax()"
+          (input)="onTaxInput($event)"
+        />
+      </div>
+      <div class="totals-row grand">
+        <span>Total</span>
+        <span>{{ total() | currency: 'USD' }}</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <p class="card-title">Payments</p>
+        <button type="button" class="btn btn-secondary" (click)="addPayment()">
+          <i class="ti ti-plus"></i> Add payment
+        </button>
+      </div>
+
+      @for (payment of payments(); track $index) {
+        <div style="display: flex; gap: 8px; align-items: center; margin-top: 8px">
+          <select [value]="payment.method" (change)="updatePaymentMethod($index, $event)">
+            @for (method of paymentMethods; track method) {
+              <option [value]="method">{{ method }}</option>
+            }
+          </select>
+          <input
+            class="price-input"
+            type="number"
+            min="0"
+            step="0.01"
+            [value]="payment.amount"
+            (input)="updatePaymentAmount($index, $event)"
+          />
+          <button type="button" class="btn btn-secondary" (click)="removePayment($index)">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      } @empty {
+        <p class="muted" style="margin-top: 8px">Add at least one payment to settle the balance.</p>
+      }
+
+      <div class="totals-row" style="margin-top: 10px">
+        <span class="muted">Paid</span>
+        <span>{{ paid() | currency: 'USD' }}</span>
+      </div>
+      <div class="totals-row">
+        <span class="muted">Balance</span>
+        <span [class.pill]="false">{{ balance() | currency: 'USD' }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        style="margin-top: 12px; width: 100%"
+        [disabled]="!canComplete() || saving()"
+        (click)="completeSale()"
+      >
+        @if (saving()) {
+          Completing…
+        } @else {
+          Complete sale
+        }
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt modal (in-page, no native dialog) -->
+@if (receipt(); as r) {
+  <div class="modal-backdrop">
+    <div class="modal card">
+      <div class="page-header" style="margin-bottom: 12px">
+        <div>
+          <h2 class="card-title">Sale {{ r.number }}</h2>
+          <p class="card-subtitle">
+            @if (r.customerName) {
+              {{ r.customerName }}
+            } @else {
+              Walk-in customer
+            }
+          </p>
+        </div>
+        <span class="pill pill-success">{{ r.status }}</span>
+      </div>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of r.lines; track $index) {
+            <tr>
+              <td>{{ line.productName }}</td>
+              <td class="muted">{{ line.quantity }}</td>
+              <td class="muted">{{ line.lineTotal | currency: 'USD' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="totals-row"><span class="muted">Subtotal</span><span>{{ r.subtotal | currency: 'USD' }}</span></div>
+      <div class="totals-row"><span class="muted">Discount</span><span>{{ r.discount | currency: 'USD' }}</span></div>
+      <div class="totals-row"><span class="muted">Tax</span><span>{{ r.tax | currency: 'USD' }}</span></div>
+      <div class="totals-row grand"><span>Total</span><span>{{ r.total | currency: 'USD' }}</span></div>
+
+      <p class="card-title" style="margin-top: 12px">Payments</p>
+      @for (payment of r.payments; track $index) {
+        <div class="totals-row">
+          <span class="muted">{{ payment.method }}</span>
+          <span>{{ payment.amount | currency: 'USD' }}</span>
+        </div>
+      }
+
+      <button type="button" class="btn btn-primary" style="margin-top: 14px; width: 100%" (click)="newSale()">
+        <i class="ti ti-plus"></i> New sale
+      </button>
+    </div>
+  </div>
+}

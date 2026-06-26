@@ -1,0 +1,75 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Customers</h1>
+    <p class="page-subtitle">Search and manage your customer records</p>
+  </div>
+  @if (canManage()) {
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <a class="btn btn-primary" routerLink="/customers/new">
+        <i class="ti ti-plus"></i> New customer
+      </a>
+    </div>
+  }
+</div>
+
+<div class="card">
+  <div
+    style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px"
+  >
+    <div class="field" style="max-width: 280px; margin: 0; flex: 1 1 200px">
+      <input
+        type="text"
+        placeholder="Search by name, phone, or email…"
+        [value]="store.search()"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
+
+  @if (store.loading()) {
+    <p class="card-subtitle">Loading customers…</p>
+  } @else if (store.error()) {
+    <p class="banner banner-danger" role="alert">Could not load customers.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Account</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (customer of store.customers(); track customer.id) {
+          <tr>
+            <td>
+              <a class="customer-link" [routerLink]="['/customers', customer.id]">
+                {{ customer.fullName }}
+              </a>
+            </td>
+            <td class="muted">{{ customer.phone || '—' }}</td>
+            <td class="muted">{{ customer.email || '—' }}</td>
+            <td>
+              @if (customer.isCreditCustomer) {
+                <span class="pill pill-info">Credit</span>
+              } @else {
+                <span class="pill pill-muted">Cash</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <i class="ti ti-users" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No customers found</p>
+                <p class="empty-hint">Adjust the search, or add a customer</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

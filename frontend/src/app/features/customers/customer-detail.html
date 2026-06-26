@@ -1,0 +1,107 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Customer profile</h1>
+    <p class="page-subtitle">View a single customer and their purchase history</p>
+  </div>
+  <a class="btn btn-secondary" routerLink="/customers">
+    <i class="ti ti-arrow-left"></i> Back to customers
+  </a>
+</div>
+
+@if (loading() && !customer()) {
+  <div class="card"><p class="muted">Loading customer…</p></div>
+} @else if (error()) {
+  <p class="banner banner-danger" role="alert">Could not load this customer.</p>
+} @else if (customer(); as c) {
+  <div class="card">
+    <div class="page-header" style="margin-bottom: 12px">
+      <div>
+        <h2 class="card-title">{{ c.fullName }}</h2>
+        <p class="card-subtitle">
+          @if (c.isCreditCustomer) {
+            Credit account customer
+          } @else {
+            Cash customer
+          }
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        @if (c.isCreditCustomer) {
+          <span class="pill pill-info">Credit</span>
+        } @else {
+          <span class="pill pill-muted">Cash</span>
+        }
+        @if (canManage()) {
+          <a class="btn btn-secondary" [routerLink]="['/customers', c.id, 'edit']">
+            <i class="ti ti-pencil"></i> Edit
+          </a>
+        }
+      </div>
+    </div>
+
+    <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <div class="stat-card">
+        <p class="stat-label">Phone</p>
+        <p class="stat-value sm">{{ c.phone || '—' }}</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Email</p>
+        <p class="stat-value sm">{{ c.email || '—' }}</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Added</p>
+        <p class="stat-value sm">{{ c.createdAtUtc | date: 'mediumDate' }}</p>
+      </div>
+    </div>
+
+    @if (c.address) {
+      <div class="field" style="margin-top: 16px">
+        <p class="field-label">Address</p>
+        <p class="muted">{{ c.address }}</p>
+      </div>
+    }
+
+    @if (c.notes) {
+      <div class="field">
+        <p class="field-label">Notes</p>
+        <p class="muted">{{ c.notes }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="card">
+    <div class="page-header" style="margin-bottom: 12px">
+      <div>
+        <p class="card-title">Purchase history</p>
+        <p class="card-subtitle">Sales linked to this customer</p>
+      </div>
+    </div>
+
+    @if (c.purchaseHistory.length) {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Sale</th>
+            <th>Date</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sale of c.purchaseHistory; track sale.saleId) {
+            <tr>
+              <td><a class="product-link" [routerLink]="['/sales', sale.saleId]">{{ sale.number }}</a></td>
+              <td class="muted">{{ sale.soldAtUtc | date: 'mediumDate' }}</td>
+              <td class="muted">{{ sale.total | currency: 'USD' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="empty-state">
+        <i class="ti ti-receipt" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+        <p class="empty-title">No purchases yet</p>
+        <p class="empty-hint">Sales linked to this customer will appear here</p>
+      </div>
+    }
+  </div>
+}

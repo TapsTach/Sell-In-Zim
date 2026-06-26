@@ -28,5 +28,14 @@ public sealed class Product
     /// <summary>Whether this product is listed on the public marketplace (Module 07).</summary>
     public bool IsMarketplaceVisible { get; set; }
 
+    /// <summary>Whether the product's price is shown on its public marketplace listing (Module 07).</summary>
+    public bool ShowPrice { get; set; } = true;
+
+    /// <summary>Whether stock availability is shown on the public marketplace listing (Module 07).</summary>
+    public bool ShowAvailability { get; set; }
+
+    /// <summary>Low-stock alerts fire when on-hand is at or below this; 0 disables alerts.</summary>
+    public int ReorderThreshold { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
 }

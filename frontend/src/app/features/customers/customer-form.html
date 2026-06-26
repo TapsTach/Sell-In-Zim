@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ isEdit() ? 'Edit customer' : 'New customer' }}</h1>
+    <p class="page-subtitle">
+      {{ isEdit() ? 'Update this customer record' : 'Add a customer record' }}
+    </p>
+  </div>
+</div>
+
+<form class="card" (submit)="save($event)">
+  @if (saveError(); as error) {
+    <p class="banner banner-danger" role="alert">{{ error }}</p>
+  }
+
+  <div class="form-grid">
+    <div class="field">
+      <label class="field-label" for="fullName">Full name</label>
+      <input id="fullName" type="text" [formField]="f.fullName" />
+      @if (f.fullName().touched() && f.fullName().errors().length) {
+        <p class="field-error">{{ f.fullName().errors()[0].message }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="phone">Phone</label>
+      <input id="phone" type="tel" [formField]="f.phone" />
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="email">Email</label>
+      <input id="email" type="email" [formField]="f.email" />
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="address">Address</label>
+      <input id="address" type="text" [formField]="f.address" />
+    </div>
+
+    <div class="field span-2">
+      <label class="field-label" for="notes">Notes</label>
+      <textarea id="notes" rows="3" [formField]="f.notes"></textarea>
+    </div>
+
+    <div class="field span-2">
+      <label class="checkbox">
+        <input type="checkbox" [formField]="f.isCreditCustomer" />
+        Allow this customer to buy on a credit account
+      </label>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create customer' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,1 @@
+- [Marketplace InStock leak pattern](project_marketplace_instock_leak.md) — public reads leak availability via InStock bool even when ShowAvailability=false

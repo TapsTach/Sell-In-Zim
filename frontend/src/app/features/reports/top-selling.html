@@ -1,0 +1,83 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Top selling</h1>
+    <p class="page-subtitle">Best performing products</p>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap">
+    <div class="rank-pills" role="group" aria-label="Rank by">
+      @for (option of rankByOptions; track option) {
+        <button
+          type="button"
+          class="pill pill-filter"
+          [class.pill-brand]="store.topRankBy() === option"
+          [class.pill-muted]="store.topRankBy() !== option"
+          (click)="setRankBy(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+    <div class="field" style="margin: 0">
+      <label>Show top</label>
+      <select [value]="store.topCount()" (change)="onTop($event)">
+        @for (option of topOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </div>
+    <div class="field" style="margin: 0">
+      <label>From</label>
+      <input type="date" [value]="store.topFrom()" (change)="onFrom($event)" />
+    </div>
+    <div class="field" style="margin: 0">
+      <label>To</label>
+      <input type="date" [value]="store.topTo()" (change)="onTo($event)" />
+    </div>
+  </div>
+</div>
+
+@if (store.topError()) {
+  <p class="banner banner-danger" role="alert">Could not load the top-selling report.</p>
+}
+
+<div class="card">
+  @if (store.topLoading()) {
+    <p class="card-subtitle">Loading top sellers…</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Quantity sold</th>
+          <th>Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of store.topSelling(); track row.productId; let i = $index) {
+          <tr>
+            <td class="muted">{{ i + 1 }}</td>
+            <td class="muted">{{ row.sku }}</td>
+            <td>{{ row.name }}</td>
+            <td>{{ row.quantitySold | number }}</td>
+            <td>{{ row.revenue | currency: 'USD' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="ti ti-trophy" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No sales in this range</p>
+                <p class="empty-hint">Adjust the ranking or date range.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

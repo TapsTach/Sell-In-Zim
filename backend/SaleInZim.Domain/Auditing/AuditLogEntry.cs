@@ -12,6 +12,18 @@ public enum AuditEventType
 
     BusinessCreated = 20,
     BusinessUpdated = 21,
+
+    StockMovementRecorded = 30,
+    ReorderThresholdChanged = 31,
+
+    CustomerCreated = 40,
+    CustomerUpdated = 41,
+
+    SaleCompleted = 50,
+    SaleReturned = 51,
+
+    MarketplaceListingChanged = 60,
+    MarketplaceVisibilityBulkChanged = 61,
 }
 
 public sealed class AuditLogEntry

@@ -86,6 +86,66 @@ const NAV_ENTRIES: NavEntry[] = [
       exact: true,
     },
   },
+  {
+    kind: 'single',
+    link: {
+      label: 'Inventory',
+      icon: 'ti-stack-2',
+      path: '/inventory',
+      roles: ['Owner', 'Administrator', 'Manager', 'StockClerk'],
+      exact: true,
+    },
+  },
+  {
+    kind: 'single',
+    link: {
+      label: 'Marketplace',
+      icon: 'ti-building-store',
+      path: '/marketplace',
+      roles: ['Owner', 'Administrator', 'Manager'],
+      exact: true,
+    },
+  },
+  {
+    kind: 'single',
+    link: {
+      label: 'Customers',
+      icon: 'ti-users',
+      path: '/customers',
+      roles: ['Owner', 'Administrator', 'Manager', 'Cashier'],
+      exact: true,
+    },
+  },
+  {
+    kind: 'single',
+    link: {
+      label: 'Point of Sale',
+      icon: 'ti-cash-register',
+      path: '/pos',
+      roles: ['Owner', 'Administrator', 'Manager', 'Cashier'],
+      exact: true,
+    },
+  },
+  {
+    kind: 'single',
+    link: {
+      label: 'Sales',
+      icon: 'ti-receipt',
+      path: '/sales',
+      roles: ['Owner', 'Administrator', 'Manager', 'Cashier'],
+      exact: true,
+    },
+  },
+  {
+    kind: 'single',
+    link: {
+      label: 'Reports',
+      icon: 'ti-chart-bar',
+      path: '/reports',
+      roles: ['Owner', 'Administrator', 'Manager'],
+      exact: true,
+    },
+  },
 ];
 
 /** Admin/config entries pinned to the bottom of the sidebar, above the divider. */

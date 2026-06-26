@@ -1,0 +1,65 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Sales by payment method</h1>
+    <p class="page-subtitle">How customers paid</p>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap">
+    <div class="field" style="margin: 0">
+      <label>From</label>
+      <input type="date" [value]="store.paymentFrom()" (change)="onFrom($event)" />
+    </div>
+    <div class="field" style="margin: 0">
+      <label>To</label>
+      <input type="date" [value]="store.paymentTo()" (change)="onTo($event)" />
+    </div>
+  </div>
+</div>
+
+@if (store.paymentError()) {
+  <p class="banner banner-danger" role="alert">Could not load the report.</p>
+}
+
+<div class="card">
+  <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div class="stat-card">
+      <p class="stat-label">Total takings</p>
+      <p class="stat-value">{{ store.salesByPaymentMethod().totalAmount | currency: 'USD' }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  @if (store.paymentLoading()) {
+    <p class="card-subtitle">Loading report…</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Payment method</th>
+          <th>Count</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of store.salesByPaymentMethod().rows; track row.method) {
+          <tr>
+            <td>{{ row.method }}</td>
+            <td class="muted">{{ row.count | number }}</td>
+            <td>{{ row.amount | currency: 'USD' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">
+              <div class="empty-state">
+                <p class="empty-title">No data</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Sales</h1>
+    <p class="page-subtitle">Review your sales history</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/pos">
+    <i class="ti ti-cash-register"></i> New sale
+  </a>
+</div>
+
+<div class="card">
+  <div
+    style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px"
+  >
+    <div class="field" style="margin: 0">
+      <label class="field-label" for="from">From</label>
+      <input id="from" type="date" [value]="store.from()" (input)="onFrom($event)" />
+    </div>
+    <div class="field" style="margin: 0">
+      <label class="field-label" for="to">To</label>
+      <input id="to" type="date" [value]="store.to()" (input)="onTo($event)" />
+    </div>
+    <div class="status-pills" role="group" aria-label="Filter by status">
+      @for (filter of statusFilters; track filter.value) {
+        <button
+          type="button"
+          class="pill pill-filter"
+          [class.pill-brand]="store.statusFilter() === filter.value"
+          [class.pill-muted]="store.statusFilter() !== filter.value"
+          (click)="setStatus(filter.value)"
+        >
+          {{ filter.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (store.loading()) {
+    <p class="card-subtitle">Loading sales…</p>
+  } @else if (store.error()) {
+    <p class="banner banner-danger" role="alert">Could not load sales.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Number</th>
+          <th>Date</th>
+          <th>Customer</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (sale of store.sales(); track sale.id) {
+          <tr>
+            <td>
+              <a class="sale-link" [routerLink]="['/sales', sale.id]">{{ sale.number }}</a>
+            </td>
+            <td class="muted">{{ sale.soldAtUtc | date: 'medium' }}</td>
+            <td class="muted">{{ sale.customerName || 'Walk-in' }}</td>
+            <td class="muted">{{ sale.total | currency: 'USD' }}</td>
+            <td><span [class]="statusPill(sale.status)">{{ sale.status }}</span></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i class="ti ti-receipt" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No sales found</p>
+                <p class="empty-hint">Adjust the date range or status filter, or ring up a sale</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

@@ -21,6 +21,9 @@ public static class AuthorizationPolicies
     /// <summary>Anyone who can run the POS: Owner, Administrator, Manager or Cashier.</summary>
     public const string Sales = "Sales";
 
+    /// <summary>Owner, Administrator, Manager or StockClerk — anyone who manages stock.</summary>
+    public const string Inventory = "Inventory";
+
     /// <summary>Any signed-in user, regardless of role.</summary>
     public const string Authenticated = "Authenticated";
 
@@ -34,6 +37,7 @@ public static class AuthorizationPolicies
             .AddPolicy(StockClerk, p => p.RequireRole(StockClerk))
             .AddPolicy(Management, p => p.RequireRole(Owner, Administrator, Manager))
             .AddPolicy(Sales, p => p.RequireRole(Owner, Administrator, Manager, Cashier))
+            .AddPolicy(Inventory, p => p.RequireRole(Owner, Administrator, Manager, StockClerk))
             .AddPolicy(Authenticated, p => p.RequireAuthenticatedUser())
             // Deny by default: endpoints without explicit auth metadata require authentication.
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());

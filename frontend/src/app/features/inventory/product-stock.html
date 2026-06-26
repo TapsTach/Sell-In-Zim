@@ -1,0 +1,153 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Stock</h1>
+    <p class="page-subtitle">View and record stock movements for a product</p>
+  </div>
+  <a class="btn btn-secondary" routerLink="/inventory">
+    <i class="ti ti-arrow-left"></i> Back to inventory
+  </a>
+</div>
+
+@if (loading() && !stock()) {
+  <div class="card"><p class="muted">Loading stock…</p></div>
+} @else if (error()) {
+  <p class="banner banner-danger" role="alert">Could not load this product's stock.</p>
+} @else if (stock(); as s) {
+  <div class="card">
+    <div class="page-header" style="margin-bottom: 12px">
+      <div>
+        <h2 class="card-title">{{ s.name }}</h2>
+        <p class="card-subtitle">{{ s.sku }}</p>
+      </div>
+      @if (s.isLowStock) {
+        <span class="pill pill-danger">Low stock</span>
+      } @else {
+        <span class="pill pill-success">OK</span>
+      }
+    </div>
+
+    @if (s.isLowStock) {
+      <p class="banner banner-warning" role="alert">
+        On hand is at or below the reorder threshold.
+      </p>
+    }
+
+    <div class="stat-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div class="stat-card">
+        <p class="stat-label">On hand</p>
+        <p class="stat-value">{{ s.onHand }}</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Reorder threshold</p>
+        <p class="stat-value">{{ s.reorderThreshold }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Record movement</h2>
+    <p class="card-subtitle">Receipts add stock, issues remove it.</p>
+
+    <form (submit)="recordMovement($event)">
+      @if (recordError(); as err) {
+        <p class="banner banner-danger" role="alert">{{ err }}</p>
+      }
+      @if (recordSuccess()) {
+        <p class="banner banner-success" role="status">Movement recorded.</p>
+      }
+
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="movement-type">Type</label>
+          <select id="movement-type" [formField]="movementForm.type">
+            @for (type of movementTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="movement-quantity">Quantity</label>
+          <input id="movement-quantity" type="number" [formField]="movementForm.quantity" />
+          <p class="field-hint">
+            Enter a positive amount. Issues are subtracted; receipts are added; adjustments are
+            applied as typed (use a negative value to reduce).
+          </p>
+        </div>
+
+        <div class="field span-2">
+          <label class="field-label" for="movement-reason">Reason</label>
+          <input id="movement-reason" type="text" [formField]="movementForm.reason" />
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 8px">
+        <button type="submit" class="btn btn-primary" [disabled]="recordSaving()">
+          {{ recordSaving() ? 'Saving…' : 'Record movement' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Reorder threshold</h2>
+    <p class="card-subtitle">A product is flagged low when on hand drops to this level.</p>
+
+    <form (submit)="saveThreshold($event)">
+      @if (thresholdError(); as err) {
+        <p class="banner banner-danger" role="alert">{{ err }}</p>
+      }
+      @if (thresholdSuccess()) {
+        <p class="banner banner-success" role="status">Reorder threshold updated.</p>
+      }
+
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="threshold">Reorder threshold</label>
+          <input id="threshold" type="number" [formField]="thresholdForm.threshold" />
+          @if (thresholdForm.threshold().touched() && thresholdForm.threshold().errors().length) {
+            <p class="field-error">{{ thresholdForm.threshold().errors()[0].message }}</p>
+          }
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 8px">
+        <button type="submit" class="btn btn-primary" [disabled]="thresholdSaving()">
+          {{ thresholdSaving() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Movement history</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Quantity</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (movement of s.movements; track movement.id) {
+          <tr>
+            <td class="muted">{{ movement.occurredAtUtc | date: 'medium' }}</td>
+            <td>{{ movement.type }}</td>
+            <td>{{ movement.quantity }}</td>
+            <td class="muted">{{ movement.reason ?? '—' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <p class="empty-title">No stock movements recorded yet.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

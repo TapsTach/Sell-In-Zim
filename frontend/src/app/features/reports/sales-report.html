@@ -1,0 +1,104 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Sales</h1>
+    <p class="page-subtitle">Revenue over time</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="exportCsv()" [disabled]="exporting()">
+    <i class="ti ti-download"></i> {{ exporting() ? 'Exporting…' : 'Export CSV' }}
+  </button>
+</div>
+
+<div class="card">
+  <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px">
+    <div class="period-pills" role="group" aria-label="Group by period">
+      @for (period of periods; track period) {
+        <button
+          type="button"
+          class="pill pill-filter"
+          [class.pill-brand]="store.salesPeriod() === period"
+          [class.pill-muted]="store.salesPeriod() !== period"
+          (click)="setPeriod(period)"
+        >
+          {{ period }}
+        </button>
+      }
+    </div>
+    <div class="field" style="margin: 0">
+      <label>From</label>
+      <input type="date" [value]="store.salesFrom()" (change)="onFrom($event)" />
+    </div>
+    <div class="field" style="margin: 0">
+      <label>To</label>
+      <input type="date" [value]="store.salesTo()" (change)="onTo($event)" />
+    </div>
+  </div>
+</div>
+
+@if (store.salesError()) {
+  <p class="banner banner-danger" role="alert">Could not load the sales report.</p>
+}
+
+<div class="card">
+  <div class="stat-grid" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+    <div class="stat-card">
+      <p class="stat-label">Sales count</p>
+      <p class="stat-value">{{ store.sales().totalCount | number }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Gross</p>
+      <p class="stat-value">{{ store.sales().totalGross | currency: 'USD' }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Net</p>
+      <p class="stat-value">{{ store.sales().totalNet | currency: 'USD' }}</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Tax / Discount</p>
+      <p class="stat-value">{{ store.sales().totalTax | currency: 'USD' }}</p>
+      <p class="empty-hint" style="margin: 2px 0 0">
+        Discount {{ store.sales().totalDiscount | currency: 'USD' }}
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  @if (store.salesLoading()) {
+    <p class="card-subtitle">Loading sales report…</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Count</th>
+          <th>Gross</th>
+          <th>Discount</th>
+          <th>Tax</th>
+          <th>Net</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (bucket of store.sales().buckets; track bucket.period) {
+          <tr>
+            <td>{{ bucket.period }}</td>
+            <td class="muted">{{ bucket.count | number }}</td>
+            <td class="muted">{{ bucket.gross | currency: 'USD' }}</td>
+            <td class="muted">{{ bucket.discount | currency: 'USD' }}</td>
+            <td class="muted">{{ bucket.tax | currency: 'USD' }}</td>
+            <td>{{ bucket.net | currency: 'USD' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="ti ti-chart-line" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No sales in this range</p>
+                <p class="empty-hint">Adjust the period or date range.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

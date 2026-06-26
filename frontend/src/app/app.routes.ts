@@ -51,6 +51,63 @@ export const routes: Routes = [
           import('./features/products/product-detail').then((m) => m.ProductDetail),
       },
       {
+        path: 'inventory',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager', 'StockClerk')],
+        loadComponent: () =>
+          import('./features/inventory/inventory-list').then((m) => m.InventoryList),
+      },
+      {
+        path: 'inventory/:id',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager', 'StockClerk')],
+        loadComponent: () =>
+          import('./features/inventory/product-stock').then((m) => m.ProductStock),
+      },
+      {
+        path: 'marketplace',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () =>
+          import('./features/marketplace/marketplace-controls').then((m) => m.MarketplaceControls),
+      },
+      {
+        path: 'customers',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager', 'Cashier')],
+        loadComponent: () =>
+          import('./features/customers/customer-list').then((m) => m.CustomerList),
+      },
+      {
+        path: 'customers/new',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () =>
+          import('./features/customers/customer-form').then((m) => m.CustomerForm),
+      },
+      {
+        path: 'customers/:id/edit',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () =>
+          import('./features/customers/customer-form').then((m) => m.CustomerForm),
+      },
+      {
+        path: 'customers/:id',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager', 'Cashier')],
+        loadComponent: () =>
+          import('./features/customers/customer-detail').then((m) => m.CustomerDetail),
+      },
+      {
+        path: 'pos',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager', 'Cashier')],
+        loadComponent: () => import('./features/sales/pos').then((m) => m.Pos),
+      },
+      {
+        path: 'sales',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager', 'Cashier')],
+        loadComponent: () => import('./features/sales/sales-list').then((m) => m.SalesList),
+      },
+      {
+        path: 'sales/:id',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager', 'Cashier')],
+        loadComponent: () => import('./features/sales/sale-detail').then((m) => m.SaleDetail),
+      },
+      {
         path: 'business',
         canActivate: [roleGuard('Owner', 'Administrator')],
         loadComponent: () =>
@@ -60,6 +117,38 @@ export const routes: Routes = [
         path: 'users',
         canActivate: [roleGuard('Owner', 'Administrator')],
         loadComponent: () => import('./features/users/user-list').then((m) => m.UserList),
+      },
+      {
+        path: 'reports',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () => import('./features/reports/reports-home').then((m) => m.ReportsHome),
+      },
+      {
+        path: 'reports/sales',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () => import('./features/reports/sales-report').then((m) => m.SalesReport),
+      },
+      {
+        path: 'reports/sales-by-payment-method',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () =>
+          import('./features/reports/sales-by-payment-method').then((m) => m.SalesByPaymentMethod),
+      },
+      {
+        path: 'reports/inventory-on-hand',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () =>
+          import('./features/reports/inventory-on-hand').then((m) => m.InventoryOnHand),
+      },
+      {
+        path: 'reports/low-stock',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () => import('./features/reports/low-stock').then((m) => m.LowStock),
+      },
+      {
+        path: 'reports/top-selling',
+        canActivate: [roleGuard('Owner', 'Administrator', 'Manager')],
+        loadComponent: () => import('./features/reports/top-selling').then((m) => m.TopSelling),
       },
       {
         path: 'access-denied',

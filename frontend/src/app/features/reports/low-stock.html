@@ -1,0 +1,56 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Low stock</h1>
+    <p class="page-subtitle">Products at or below their reorder threshold</p>
+  </div>
+</div>
+
+@if (store.lowStockError()) {
+  <p class="banner banner-danger" role="alert">Could not load the low-stock report.</p>
+}
+
+<div class="card">
+  <div class="stat-grid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div class="stat-card">
+      <p class="stat-label">Low-stock items</p>
+      <p class="stat-value">{{ store.lowStockCount() | number }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  @if (store.lowStockLoading()) {
+    <p class="card-subtitle">Loading low-stock report…</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>On hand</th>
+          <th>Reorder threshold</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of store.lowStock(); track row.productId) {
+          <tr>
+            <td class="muted">{{ row.sku }}</td>
+            <td>{{ row.name }}</td>
+            <td>{{ row.onHand | number }}</td>
+            <td class="muted">{{ row.reorderThreshold | number }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <i class="ti ti-circle-check" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">All stocked up</p>
+                <p class="empty-hint">No products are below their reorder threshold.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

@@ -1,0 +1,137 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Marketplace</h1>
+    <p class="page-subtitle">
+      Control which products are published online, and whether price and stock are shown
+    </p>
+  </div>
+  <div>
+    <span class="pill pill-info">{{ store.publishedCount() }} published</span>
+  </div>
+</div>
+
+@if (serverError(); as message) {
+  <p class="banner banner-danger" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+  <p class="banner banner-success" role="status">{{ message }}</p>
+}
+
+<div class="card">
+  <div
+    style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px"
+  >
+    <div class="field" style="max-width: 280px; margin: 0; flex: 1 1 200px">
+      <input
+        type="text"
+        placeholder="Search by name, SKU, or barcode…"
+        [value]="store.search()"
+        (input)="onSearch($event)"
+      />
+    </div>
+    @if (selectedCount() > 0) {
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+        <span class="muted">{{ selectedCount() }} selected</span>
+        <button type="button" class="btn btn-primary" (click)="bulkSetVisibility(true)">
+          <i class="ti ti-eye"></i> Publish
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="bulkSetVisibility(false)">
+          <i class="ti ti-eye-off"></i> Hide
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (store.loading()) {
+    <p class="card-subtitle">Loading products…</p>
+  } @else if (store.error()) {
+    <p class="banner banner-danger" role="alert">Could not load products.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width: 32px">
+            <input
+              type="checkbox"
+              class="row-select"
+              aria-label="Select all products"
+              [checked]="allSelected()"
+              (change)="toggleSelectAll()"
+            />
+          </th>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Published</th>
+          <th>Show price</th>
+          <th>Show availability</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (product of store.controls(); track product.id) {
+          <tr>
+            <td>
+              <input
+                type="checkbox"
+                class="row-select"
+                [attr.aria-label]="'Select ' + product.name"
+                [checked]="isSelected(product.id)"
+                (change)="toggleSelected(product.id)"
+              />
+            </td>
+            <td>
+              {{ product.name }}
+              <span class="muted"> · {{ product.sku }}</span>
+              @if (product.categoryName) {
+                <span class="muted"> · {{ product.categoryName }}</span>
+              }
+            </td>
+            <td class="muted">{{ product.price | currency: 'USD' }} / {{ product.unitOfMeasure }}</td>
+            <td>
+              <button
+                type="button"
+                class="pill toggle"
+                [class.pill-info]="product.isMarketplaceVisible"
+                [class.pill-muted]="!product.isMarketplaceVisible"
+                (click)="toggleFlag(product, 'isMarketplaceVisible')"
+              >
+                {{ product.isMarketplaceVisible ? 'Published' : 'Hidden' }}
+              </button>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="pill toggle"
+                [class.pill-success]="product.showPrice"
+                [class.pill-muted]="!product.showPrice"
+                (click)="toggleFlag(product, 'showPrice')"
+              >
+                {{ product.showPrice ? 'Shown' : 'Hidden' }}
+              </button>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="pill toggle"
+                [class.pill-success]="product.showAvailability"
+                [class.pill-muted]="!product.showAvailability"
+                (click)="toggleFlag(product, 'showAvailability')"
+              >
+                {{ product.showAvailability ? 'Shown' : 'Hidden' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="ti ti-building-store" style="font-size: 26px; color: var(--color-text-tertiary)"></i>
+                <p class="empty-title">No products found</p>
+                <p class="empty-hint">Adjust the search, or add products in the catalogue</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
